@@ -77,12 +77,5 @@ This extension was inspired by and includes some parts of code from:
 
 A huge thanks to the authors of these projects for their amazing contributions to the competitive programming community!
 
----
 
-<div align="center">
-    <a href="https://www.buymeacoffee.com/codewithsathya" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="41px"></a>
-    <a href="https://paypal.me/myselfsathya"><img src="https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/paypal.png" alt="PayPal" height="41px" width="220"></a>
-    <a href="https://donate.codewithsathya.com/">
-        <img src="https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/upi.png" alt="UPI Pay" height="41" width="220">
-    </a> <br>
 </div>
