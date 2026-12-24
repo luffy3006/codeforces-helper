@@ -86,7 +86,7 @@ The browser companion only polls while a Codeforces problem page is open.
 
 ## Links
 
-- [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=codewithsathya.codeforces-pro)
+- [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=PointySalt.codeforces-pro)
 - [GitHub repository](https://github.com/luffy3006/codeforces-helper)
 - [Bundled CP-31 source repository](https://github.com/Tejas-Santosh-Nalawade/CP-31-Sheet)
 

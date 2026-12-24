@@ -3,8 +3,8 @@
     "displayName": "Codeforces Pro",
     "description": "Solve codeforces problems from vscode",
     "version": "1.3.4",
-    "author": "codewithsathya",
-    "publisher": "codewithsathya",
+    "author": "PointySalt",
+    "publisher": "PointySalt",
     "license": "MIT",
     "icon": "resources/codeforces.png",
     "engines": {
