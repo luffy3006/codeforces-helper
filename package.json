@@ -731,7 +731,7 @@
             }
         }
     },
-    "repository": "https://github.com/codewithsathya/vscode-codeforces",
+    "repository": "https://github.com/luffy3006/codeforces-helper",
     "scripts": {
         "vscode:prepublish": "npm run build-extension && npm run build-frontend",
         "build-extension": "node build-extension.mjs",
