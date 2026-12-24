@@ -14,7 +14,9 @@ without switching between several tools.
   input and expected output. Matching input and output cases are highlighted
   together when hovered.
 - **Submit from the editor:** Submit the active solution through the existing
-  Codeforces submission workflow. The browser companion is required.
+  Codeforces submission workflow. Install the
+  [CPH Submit browser add-on](https://github.com/agrawal-d/cph-submit) to use
+  this feature.
 - **CP-31 solution viewer:** Read a local, read-only C++ solution when a
   matching problem is available in the included CP-31 collection. Source is
   bundled in the extension package, so viewing it needs no GitHub request or
@@ -59,7 +61,11 @@ For Code OSS, use its executable (often `code-oss`) instead of `code`.
 3. Open a problem to read its statement and examples.
 4. Expand **Solutions** to view the bundled CP-31 source or open the Jiangly
    reference link.
-5. Write your solution in the editor and use the test and submit commands.
+5. To submit from VS Code, install the CPH Submit add-on for
+   [Firefox](https://addons.mozilla.org/en-US/firefox/addon/cph-submit/) or
+   [Chrome](https://chromewebstore.google.com/detail/cph-submit/ekplnobooikgpdbobcciehbhcmlklgnc),
+   and keep the browser open. Then write your solution and use the submit
+   command.
 
 The included CP-31 collection is read directly from the installed extension.
 It is not downloaded or synchronized while browsing. Newer extension releases
@@ -67,7 +73,9 @@ can include a newer snapshot.
 
 ## Browser companion for Chrome and Firefox
 
-The browser companion connects to the extension's local server on
+The CPH Submit add-on above is enough for submitting code from VS Code. To also
+open Codeforces problems in the extension with the green **+** button, use the
+bundled browser companion. It connects to the extension's local server on
 `127.0.0.1:27121`. Keep CF Problem Practice running and open a project folder in the
 editor before using it.
 
