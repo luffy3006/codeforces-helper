@@ -2,11 +2,11 @@
     "name": "codeforces-practice-workbench",
     "displayName": "CF Problem Practice",
     "description": "Solve codeforces problems from vscode",
-    "version": "1.3.7",
+    "version": "1.3.8",
     "author": "PointySalt",
     "publisher": "PointySalt",
     "license": "MIT",
-    "icon": "resources/codeforces.png",
+    "icon": "resources/cf-practice-icon.png",
     "engines": {
         "vscode": "^1.97.0"
     },

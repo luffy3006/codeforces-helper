@@ -47,7 +47,7 @@ Download a `.vsix` release, then run **Extensions: Install from VSIX...** from
 the Command Palette, or install it from a terminal:
 
 ```sh
-code --install-extension codeforces-practice-workbench-1.3.7.vsix
+code --install-extension codeforces-practice-workbench-1.3.8.vsix
 ```
 
 For Code OSS, use its executable (often `code-oss`) instead of `code`.
