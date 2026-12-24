@@ -47,7 +47,7 @@ Download a `.vsix` release, then run **Extensions: Install from VSIX...** from
 the Command Palette, or install it from a terminal:
 
 ```sh
-code --install-extension codeforces-helper-1.3.5.vsix
+code --install-extension codeforces-practice-workbench-1.3.6.vsix
 ```
 
 For Code OSS, use its executable (often `code-oss`) instead of `code`.
@@ -86,7 +86,7 @@ The browser companion only polls while a Codeforces problem page is open.
 
 ## Links
 
-- [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=PointySalt.codeforces-helper)
+- [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=PointySalt.codeforces-practice-workbench)
 - [GitHub repository](https://github.com/luffy3006/codeforces-helper)
 - [Bundled CP-31 source repository](https://github.com/Tejas-Santosh-Nalawade/CP-31-Sheet)
 
