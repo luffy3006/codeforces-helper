@@ -1,8 +1,8 @@
 {
     "name": "codeforces-practice-workbench",
-    "displayName": "Codeforces Helper",
+    "displayName": "CF Problem Practice",
     "description": "Solve codeforces problems from vscode",
-    "version": "1.3.6",
+    "version": "1.3.7",
     "author": "PointySalt",
     "publisher": "PointySalt",
     "license": "MIT",

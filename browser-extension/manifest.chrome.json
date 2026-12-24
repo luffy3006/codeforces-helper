@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "Codeforces Helper Companion",
+    "name": "CF Problem Practice Companion",
     "version": "1.0.0",
-    "description": "Open Codeforces problems in Codeforces Helper and submit editor solutions.",
+    "description": "Open Codeforces problems in CF Problem Practice and submit editor solutions.",
     "permissions": ["storage"],
     "host_permissions": [
         "https://codeforces.com/*",

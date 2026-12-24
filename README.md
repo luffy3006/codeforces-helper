@@ -1,6 +1,6 @@
-# Codeforces Helper for VS Code
+# CF Problem Practice for VS Code
 
-Codeforces Helper brings Codeforces practice and contest workflows into VS Code
+CF Problem Practice brings Codeforces practice and contest workflows into VS Code
 and Code OSS. Browse problems, inspect statements, run tests, and submit code
 without switching between several tools.
 
@@ -35,7 +35,7 @@ without switching between several tools.
 ### VS Code and Code OSS Marketplace
 
 1. Open the Extensions view.
-2. Search for **Codeforces Helper**.
+2. Search for **CF Problem Practice**.
 3. Select **Install**.
 
 The CP-31 C++ files are included in the extension package and are available
@@ -47,14 +47,14 @@ Download a `.vsix` release, then run **Extensions: Install from VSIX...** from
 the Command Palette, or install it from a terminal:
 
 ```sh
-code --install-extension codeforces-practice-workbench-1.3.6.vsix
+code --install-extension codeforces-practice-workbench-1.3.7.vsix
 ```
 
 For Code OSS, use its executable (often `code-oss`) instead of `code`.
 
 ## Getting started
 
-1. Open the Codeforces Helper view in the VS Code activity bar.
+1. Open the CF Problem Practice view in the VS Code activity bar.
 2. Browse by category or search by problem ID.
 3. Open a problem to read its statement and examples.
 4. Expand **Solutions** to view the bundled CP-31 source or open the Jiangly
@@ -68,7 +68,7 @@ can include a newer snapshot.
 ## Browser companion for Chrome and Firefox
 
 The browser companion connects to the extension's local server on
-`127.0.0.1:27121`. Keep Codeforces Helper running and open a project folder in the
+`127.0.0.1:27121`. Keep CF Problem Practice running and open a project folder in the
 editor before using it.
 
 1. In the extension source repository, run `npm run build-browser-extension`.
@@ -78,7 +78,7 @@ editor before using it.
    Temporary Add-on**, and choose
    `browser-extension/dist/firefox/manifest.json`.
 4. Open a Codeforces problem and use the green **+** beside the problem title.
-5. To submit, use the submit action in Codeforces Helper. The companion opens the
+5. To submit, use the submit action in CF Problem Practice. The companion opens the
    matching Codeforces form and submits the active editor source.
 
 The configured Codeforces language must be available in the submission form.

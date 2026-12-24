@@ -446,7 +446,7 @@ function Judge(props: {
                     <span className="loader"></span> Waiting for extension ...
                     <br />
                     <small>
-                        Make sure the Codeforces Helper browser companion is
+                        Make sure the CF Problem Practice browser companion is
                         installed and a Codeforces problem page is open. You
                         can change the language ID in VS Code settings.
                         <br />

@@ -117,7 +117,7 @@
         const button = document.createElement("button");
         button.id = COMPANION_BUTTON_ID;
         button.type = "button";
-        button.title = "Open this problem in Codeforces Helper";
+        button.title = "Open this problem in CF Problem Practice";
         button.textContent = "+";
         Object.assign(button.style, {
             float: "right",
@@ -147,12 +147,12 @@
                     if (chrome.runtime.lastError || !result?.ok) {
                         showStatus(
                             result?.error ||
-                                "Could not connect to Codeforces Helper. Is Code OSS running?",
+                                "Could not connect to CF Problem Practice. Is Code OSS running?",
                             true,
                         );
                         return;
                     }
-                    showStatus("Problem sent to Codeforces Helper.");
+                    showStatus("Problem sent to CF Problem Practice.");
                 },
             );
         });
