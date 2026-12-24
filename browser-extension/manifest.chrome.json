@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "Codeforces Pro Companion",
+    "name": "Codeforces Helper Companion",
     "version": "1.0.0",
-    "description": "Open Codeforces problems in Codeforces Pro and submit editor solutions.",
+    "description": "Open Codeforces problems in Codeforces Helper and submit editor solutions.",
     "permissions": ["storage"],
     "host_permissions": [
         "https://codeforces.com/*",

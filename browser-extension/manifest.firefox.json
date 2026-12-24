@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "Codeforces Pro Companion",
+    "name": "Codeforces Helper Companion",
     "version": "1.0.0",
-    "description": "Open Codeforces problems in Codeforces Pro and submit editor solutions.",
+    "description": "Open Codeforces problems in Codeforces Helper and submit editor solutions.",
     "permissions": ["storage"],
     "host_permissions": [
         "https://codeforces.com/*",
@@ -23,11 +23,11 @@
         }
     ],
     "action": {
-        "default_title": "Codeforces Pro Companion"
+        "default_title": "Codeforces Helper Companion"
     },
     "browser_specific_settings": {
         "gecko": {
-            "id": "codeforces-pro-companion@local"
+            "id": "codeforces-helper-companion@local"
         }
     }
 }

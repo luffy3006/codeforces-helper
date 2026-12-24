@@ -10,7 +10,7 @@ import { isTagGroupingEnabled } from "./settingUtils";
 
 export function getA2oJProblems() {
     const jsonPath = path.join(
-        vscode.extensions.getExtension("codewithsathya.codeforces-pro")!
+        vscode.extensions.getExtension("PointySalt.codeforces-helper")!
             .extensionPath,
         "data",
         "a2oj.json",
@@ -20,7 +20,7 @@ export function getA2oJProblems() {
 
 export function getCP31Problems() {
     const jsonPath = path.join(
-        vscode.extensions.getExtension("codewithsathya.codeforces-pro")!
+        vscode.extensions.getExtension("PointySalt.codeforces-helper")!
             .extensionPath,
         "data",
         "cp31.json",

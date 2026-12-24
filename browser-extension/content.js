@@ -1,6 +1,6 @@
 (() => {
-    const COMPANION_BUTTON_ID = "codeforces-pro-open-button";
-    const COMPANION_STATUS_ID = "codeforces-pro-status";
+    const COMPANION_BUTTON_ID = "codeforces-helper-open-button";
+    const COMPANION_STATUS_ID = "codeforces-helper-status";
     const POLL_INTERVAL_MS = 1800;
 
     const normalizeProblemUrl = (url) => {
@@ -117,7 +117,7 @@
         const button = document.createElement("button");
         button.id = COMPANION_BUTTON_ID;
         button.type = "button";
-        button.title = "Open this problem in Codeforces Pro";
+        button.title = "Open this problem in Codeforces Helper";
         button.textContent = "+";
         Object.assign(button.style, {
             float: "right",
@@ -147,12 +147,12 @@
                     if (chrome.runtime.lastError || !result?.ok) {
                         showStatus(
                             result?.error ||
-                                "Could not connect to Codeforces Pro. Is Code OSS running?",
+                                "Could not connect to Codeforces Helper. Is Code OSS running?",
                             true,
                         );
                         return;
                     }
-                    showStatus("Problem sent to Codeforces Pro.");
+                    showStatus("Problem sent to Codeforces Helper.");
                 },
             );
         });
@@ -195,7 +195,7 @@
                 }
                 chrome.storage.local.set(
                     {
-                        codeforcesProPendingSubmission: {
+                        codeforcesHelperPendingSubmission: {
                             ...submission,
                             submitPath,
                             origin: location.origin,
@@ -211,8 +211,8 @@
         if (!location.pathname.endsWith("/submit")) {
             return;
         }
-        chrome.storage.local.get("codeforcesProPendingSubmission", (storage) => {
-            const pending = storage.codeforcesProPendingSubmission;
+        chrome.storage.local.get("codeforcesHelperPendingSubmission", (storage) => {
+            const pending = storage.codeforcesHelperPendingSubmission;
             if (
                 !pending ||
                 pending.origin !== location.origin ||
@@ -259,7 +259,7 @@
             showStatus(`Submitting ${pending.problemName || "solution"}…`);
 
             setTimeout(() => {
-                chrome.storage.local.remove("codeforcesProPendingSubmission", () => {
+                chrome.storage.local.remove("codeforcesHelperPendingSubmission", () => {
                     submitButton.click();
                 });
             }, 500);

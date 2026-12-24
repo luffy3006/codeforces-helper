@@ -1,8 +1,8 @@
 {
-    "name": "codeforces-pro",
-    "displayName": "Codeforces Pro",
+    "name": "codeforces-helper",
+    "displayName": "Codeforces Helper",
     "description": "Solve codeforces problems from vscode",
-    "version": "1.3.4",
+    "version": "1.3.5",
     "author": "PointySalt",
     "publisher": "PointySalt",
     "license": "MIT",
