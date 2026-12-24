@@ -70,7 +70,6 @@ function Judge(props: {
     const [compiling, setCompiling] = useState<boolean>(false);
     const [notification, setNotification] = useState<string | null>(null);
     const [waitingForSubmit, setWaitingForSubmit] = useState<boolean>(false);
-    const [onlineJudgeEnv, setOnlineJudgeEnv] = useState<boolean>(false);
     const [displayVerdict, setDisplayVerdict] = useState<boolean>(false);
     const [status, setVerdict] = useState<Status>({
         verdict: "",
@@ -97,7 +96,6 @@ function Judge(props: {
             const data: VSToWebViewMessage = event.data;
             switch (data.command) {
                 case "new-problem": {
-                    setOnlineJudgeEnv(false);
                     break;
                 }
 
@@ -145,15 +143,7 @@ function Judge(props: {
         setForceRunning(data.id);
     };
 
-    const refreshOnlineJudge = () => {
-        sendMessageToVSCode({
-            command: "online-judge-env",
-            value: onlineJudgeEnv,
-        });
-    };
-
     const rerun = (id: number, input: string, output: string) => {
-        refreshOnlineJudge();
         const idx = problem.tests.findIndex((testCase) => testCase.id === id);
 
         if (idx === -1) {
@@ -196,13 +186,6 @@ function Judge(props: {
         setFocusLast(true);
     };
 
-    const showDescription = () => {
-        sendMessageToVSCode({
-            command: "show-description",
-            problem,
-        });
-    };
-
     // Stop running executions.
     const stop = () => {
         notify("Stopped any running processes");
@@ -221,7 +204,6 @@ function Judge(props: {
     };
 
     const runAll = () => {
-        refreshOnlineJudge();
         sendMessageToVSCode({
             command: "run-all-and-save",
             problem,
@@ -262,15 +244,6 @@ function Judge(props: {
             return forceRunning === value.id;
         }
         return false;
-    };
-
-    const toggleOnlineJudgeEnv = () => {
-        const newEnv = !onlineJudgeEnv;
-        setOnlineJudgeEnv(newEnv);
-        sendMessageToVSCode({
-            command: "online-judge-env",
-            value: newEnv,
-        });
     };
 
     const updateCase = (id: number, input: string, output: string) => {
@@ -399,33 +372,6 @@ function Judge(props: {
             </div>
             <div className="results">{views}</div>
             <div className="margin-10">
-                <div className="row">
-                    <button
-                        className="btn btn-green"
-                        onClick={newCase}
-                        title="Create a new empty testcase"
-                    >
-                        <span className="icon">
-                            <i className="codicon codicon-add"></i>
-                        </span>{" "}
-                        New Testcase
-                    </button>
-                    {renderSubmitButton()}
-                </div>
-
-                <br />
-                <span onClick={toggleOnlineJudgeEnv}>
-                    <input
-                        type="checkbox"
-                        className="oj"
-                        checked={onlineJudgeEnv}
-                    />
-                    <span>
-                        Set <code>ONLINE_JUDGE</code>
-                    </span>
-                </span>
-                <br />
-                <br />
                 {displayVerdict && (
                     <table className="verdict-table">
                         <thead className="status head">
@@ -450,7 +396,7 @@ function Judge(props: {
                 )}
             </div>
             <div className="actions">
-                <div className="row">
+                <div className="action-row">
                     <button
                         className="btn"
                         onClick={runAll}
@@ -469,10 +415,8 @@ function Judge(props: {
                         <span className="icon">
                             <i className="codicon codicon-add"></i>
                         </span>{" "}
-                        <span className="action-text">New</span>
+                        <span className="action-text">New Testcase</span>
                     </button>
-                </div>
-                <div className="row">
                     <button
                         className="btn btn-orange"
                         onClick={stop}
@@ -483,18 +427,9 @@ function Judge(props: {
                         </span>{" "}
                         <span className="action-text">Stop</span>
                     </button>
+                    {renderSubmitButton()}
                     <button
-                        className="btn"
-                        title="Show Problem Description"
-                        onClick={showDescription}
-                    >
-                        <span className="icon">
-                            <i className="codicon codicon-info"></i>
-                        </span>{" "}
-                        <span className="action-text">Description</span>
-                    </button>
-                    <button
-                        className="btn btn-red right"
+                        className="btn btn-red"
                         onClick={deleteTcs}
                         title="Delete all testcases and close results window"
                     >
@@ -511,12 +446,9 @@ function Judge(props: {
                     <span className="loader"></span> Waiting for extension ...
                     <br />
                     <small>
-                        To submit to codeforces, you need to have the{" "}
-                        <a href="https://github.com/agrawal-d/cph-submit">
-                            cph-submit browser extension{" "}
-                        </a>
-                        installed, and a browser window open. You can change
-                        language ID from VS Code settings.
+                        Make sure the Codeforces Pro browser companion is
+                        installed and a Codeforces problem page is open. You
+                        can change the language ID in VS Code settings.
                         <br />
                         <br />
                         Hint: You can also press <kbd>Ctrl+Alt+S</kbd> to

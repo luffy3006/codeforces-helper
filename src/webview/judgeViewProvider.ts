@@ -9,7 +9,6 @@ import {
     getAutoShowJudgePref,
     getRetainWebviewContextPref,
 } from "../cph/preferences";
-import { setOnlineJudgeEnv } from "../cph/compiler";
 import { globalState } from "../globalState";
 import { codeforcesChannel } from "../codeforcesChannel";
 import { submitCsesProblem, submitProblem } from "../cph/companion";
@@ -91,11 +90,6 @@ class JudgeViewProvider implements vscode.WebviewViewProvider {
                     case "submitCses": {
                         const problem = message.problem;
                         await submitCsesProblem(problem);
-                        break;
-                    }
-
-                    case "online-judge-env": {
-                        setOnlineJudgeEnv(message.value);
                         break;
                     }
 
@@ -247,10 +241,6 @@ class JudgeViewProvider implements vscode.WebviewViewProvider {
                             (event) => {
                                 vscodeApi.postMessage({
                                     command: 'get-initial-problem',
-                                });
-                                vscodeApi.postMessage({
-                                    command: 'online-judge-env',
-                                    value:false,
                                 });
                             },
                         );

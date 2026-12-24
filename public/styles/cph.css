@@ -60,9 +60,22 @@ body {
     bottom: 0px;
     left: 0px;
     width: 100%;
-    padding: 15px;
+    padding: 12px 15px calc(12px + env(safe-area-inset-bottom));
     background: var(--vscode-menu-background);
     box-shadow: 0px 0px 10px 0px rgba(50, 50, 50, 0.3);
+    border-top: 1px solid var(--vscode-menu-border);
+    z-index: 10;
+}
+
+.action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.actions .action-row .btn {
+    margin: 0;
 }
 
 .donate-box {
@@ -75,9 +88,11 @@ body {
 }
 
 .case {
-    background: rgba(0, 0, 0, 0.1);
-    padding: 8px;
-    margin-bottom: 2px;
+    background: var(--vscode-sideBar-background, rgba(0, 0, 0, 0.1));
+    padding: 12px 16px;
+    margin: 12px 10px;
+    border: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.2));
+    border-radius: 14px;
 }
 
 .exec-time {
@@ -267,11 +282,11 @@ textarea:active {
 }
 
 .btn-green {
-    background: #8ae33291;
+    background: #00b887;
 }
 
 .btn-red {
-    background: #eb244c91;
+    background: #ef4444;
 }
 
 .btn-pink {
@@ -288,7 +303,7 @@ body.vscode-light .btn-pink {
 }
 
 .btn-orange {
-    background: rgba(244, 164, 15, 0.781);
+    background: #f59e0b;
 }
 
 .btn-submit {
@@ -334,8 +349,7 @@ pre {
 body.vscode-light .case {
     background: var(--vscode-list-dropBackground);
     box-shadow: 0px 1px 2px 1px rgba(0, 0, 0, 0.2);
-    border-left: 5px solid rgba(0, 0, 0, 0.3);
-    margin-bottom: 4px;
+    border-color: rgba(0, 0, 0, 0.2);
 }
 
 body.vscode-light textarea:focus {
@@ -382,19 +396,19 @@ button:disabled {
 }
 
 .case {
-    border-left: 5px solid var(--vscode-input-background);
+    border-left: 4px solid var(--vscode-input-background);
 }
 
 .case.running {
-    border-color: yellow !important;
+    border-left-color: #fbbf24 !important;
 }
 
 .case.passed {
-    border-left-color: green !important;
+    border-left-color: #10b981 !important;
 }
 
 .case.failed {
-    border-left-color: red !important;
+    border-left-color: #ef4444 !important;
 }
 
 .signal {
@@ -453,6 +467,155 @@ button:disabled {
 
 .textarea-container {
     position: relative;
+    margin-top: 10px;
+}
+
+.textarea-container > textarea,
+.textarea-container > .expectedoutput,
+.textarea-container > .clipboard {
+    border-radius: 9px;
+}
+
+.textarea-container > textarea {
+    padding: 10px 12px;
+    line-height: 1.45;
+}
+
+.case-metadata {
+    align-items: center;
+    min-height: 34px;
+}
+
+.time .btn {
+    min-width: 46px;
+    min-height: 38px;
+    border-radius: 10px;
+}
+
+.time .btn .action-text {
+    font-size: 0.9em;
+}
+
+.clipboard,
+.expectedoutput {
+    z-index: 1;
+    padding: 5px 9px;
+    background: var(--vscode-button-secondaryBackground);
+    color: var(--vscode-button-secondaryForeground);
+    border-radius: 7px;
+}
+
+.case-title {
+    font-size: 1.05em;
+}
+
+.testcase-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.testcase-field {
+    position: relative;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.3));
+    border-radius: 10px;
+    background: var(--vscode-editor-background, rgba(0, 0, 0, 0.12));
+    transition:
+        border-color 120ms ease,
+        background-color 120ms ease,
+        box-shadow 120ms ease;
+}
+
+.testcase-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.testcase-field .input-textarea,
+.testcase-field .expected-textarea,
+.testcase-field .received-textarea,
+.testcase-field .stderror-textarea {
+    min-height: 100px;
+    max-height: 360px !important;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--vscode-input-border, transparent);
+    border-radius: 7px;
+    line-height: 1.5;
+}
+
+.testcase-editor {
+    position: relative;
+}
+
+.paired-line-highlight {
+    position: absolute;
+    z-index: 1;
+    right: 1px;
+    left: 1px;
+    pointer-events: none;
+    border-radius: 2px;
+    background: rgba(77, 170, 252, 0.24);
+    box-shadow: inset 3px 0 var(--vscode-focusBorder, #3393cc);
+}
+
+.testcase-editor textarea {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+}
+
+.testcase-field .clipboard,
+.testcase-field .expectedoutput {
+    position: static;
+    opacity: 0.75;
+    font: inherit;
+}
+
+.testcase-field .clipboard:hover,
+.testcase-field .expectedoutput:hover {
+    opacity: 1;
+}
+
+.testcase-field-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.received-field,
+.stderr-field {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+    .testcase-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .received-field {
+        grid-column: auto;
+    }
+}
+
+.input-textarea,
+.expected-textarea,
+.received-textarea {
+    max-height: 420px !important;
+    background: var(--vscode-input-background);
+    color: var(--vscode-input-foreground);
+}
+
+.actions .btn {
+    min-height: 38px;
+    padding: 7px 12px;
+    border-radius: 10px;
 }
 
 .clipboard:hover {

@@ -12,6 +12,7 @@ import {
     previewProblem,
     searchContest,
     searchProblem,
+    searchProblemById,
     showJudge,
 } from "./commands/show";
 import { globalState } from "./globalState";
@@ -31,12 +32,29 @@ import { submitToCodeForces } from "./cph/submit";
 import { addFavorite, removeFavorite } from "./commands/star";
 import { saveSolutionDetails } from "./commands/solutions";
 import { deleteBrowsersFolderIfExists } from "./utils/fileUtils";
+import { solutionStore } from "./services/solutionStore";
 
 export let codeforcesTreeView: vscode.TreeView<CodeforcesNode> | undefined;
 
-export function activate(context: vscode.ExtensionContext) {
+export async function activate(context: vscode.ExtensionContext) {
     try {
         globalState.initialize(context);
+        try {
+            await vscode.window.withProgress(
+                {
+                    location: vscode.ProgressLocation.Notification,
+                    title: "Loading bundled CP-31 solutions",
+                    cancellable: false,
+                },
+                (progress) => solutionStore.initialize(context, progress),
+            );
+        } catch (error) {
+            const message = `Failed to initialize local CP-31 solutions: ${error}`;
+            codeforcesChannel.appendLine(message);
+            vscode.window.showWarningMessage(
+                "Could not load the CP-31 solutions included with the extension. Reinstall the extension and try again.",
+            );
+        }
 
         codeforcesTreeDataProvider.initialize(context);
 
@@ -93,6 +111,10 @@ export function activate(context: vscode.ExtensionContext) {
             ),
             vscode.commands.registerCommand("codeforces.searchProblem", () =>
                 searchProblem(),
+            ),
+            vscode.commands.registerCommand(
+                "codeforces.searchProblemById",
+                (problemId: string) => searchProblemById(problemId),
             ),
             vscode.commands.registerCommand(
                 "codeforces.clearCache",

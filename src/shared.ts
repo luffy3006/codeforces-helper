@@ -57,6 +57,18 @@ export interface IDescriptionConfiguration {
 export interface IWebViewMessage {
     command: string;
     tag?: string;
+    problemId?: string;
+    code?: string;
+    highlightedCode?: string;
+    source?: string;
+    error?: string;
+    status?: string;
+    synced?: boolean;
+}
+
+export interface IProblemHint {
+    level: number;
+    content: string;
 }
 
 export interface IProblem {

@@ -1,81 +1,99 @@
-# Codeforces VS Code Extension
+# Codeforces Pro for VS Code
 
-![Codeforces VSCode Extension Preview](https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/docs/preview.png)
+Codeforces Pro brings Codeforces practice and contest workflows into VS Code
+and Code OSS. Browse problems, inspect statements, run tests, and submit code
+without switching between several tools.
 
-A powerful VS Code extension to practice and compete on Codeforces directly from VsCode editor.
+## Features
 
-## ✨ Features
+- **Problem explorer:** Browse Codeforces and CSES problems. Filter by rating,
+  tags, contests, favorites, and supported problem sheets.
+- **Problem preview:** Read problem statements, sample tests, limits, and tags
+  in an editor webview.
+- **Test cases:** Run sample and custom test cases, add cases, and edit their
+  input and expected output. Matching input and output cases are highlighted
+  together when hovered.
+- **Submit from the editor:** Submit the active solution through the existing
+  Codeforces submission workflow. The browser companion is required.
+- **CP-31 solution viewer:** Read a local, read-only C++ solution when a
+  matching problem is available in the included CP-31 collection. Source is
+  bundled in the extension package, so viewing it needs no GitHub request or
+  first-run download. The bundle contains a snapshot of the
+  [CP-31-Sheet repository](https://github.com/Tejas-Santosh-Nalawade/CP-31-Sheet);
+  installing a newer extension version is how to receive an updated snapshot.
+- **Jiangly reference:** Open Jiangly's Codeforces solution page using a link.
+  The extension does not download or display Jiangly's source.
+- **Graded hints:** View progressive hints for supported Codeforces problems.
+- **Problem ID search:** Search and open a problem by ID, such as `1958B`.
+- **Browser companion:** Open a Codeforces problem in the extension from
+  Chrome or Firefox and connect the editor submission workflow.
+- **Problem organization:** Track solved problems with a Codeforces handle,
+  mark favorites, sort problem lists, and choose a random problem by rating.
 
-✅ **List All Problems** – Browse all Codeforces and CSES problems within VS Code.  
-✅ **Categorize Problems** – Filter by rating, tags, past contests, and ongoing contests.  
-✅ **Pick a Random Problem** – Get a randomly selected problem based on choosen rating.  
-✅ **Handle Integration** – Add your Codeforces handle to track solved/unsolved problems.  
-✅ **Sort Problems** – Order by contest, solved count (ascending/descending).  
-✅ **Color-Coded Ratings** – Problems are colorized in the tree view based on rating.  
-✅ **Preview Problem Statement** – Click on a problem to see its details directly in VS Code.  
-✅ **Test & Submit Directly** – Run test cases and submit solutions without leaving VS Code (cph-submit-pro browser extension is required).
-✅ **Custom Test Cases** – Add and test with your own cases.  
-✅ **Codeforces Sheets** - Practice problems using popular sheets such as **CP-31 Sheet** and **A2OJ ladders**.  
-✅ **Add favorite** - Add favorite codeforces and cses problems and view them in favorite folder
-✅ **Solution Links** – Display solution links from top Codeforces handles (like tourist, jiangly) in the problem preview. The list of handles is fully customizable.
+## Install
 
-## 📸 Screenshots
+### VS Code and Code OSS Marketplace
 
-### 🌟 Problem List & Categorization
+1. Open the Extensions view.
+2. Search for **Codeforces Pro**.
+3. Select **Install**.
 
-<img src="https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/docs/categorization.png" alt="Problem List" width="300" height="auto">
+The CP-31 C++ files are included in the extension package and are available
+locally after installation.
 
-### 🎯 Random Problem Selection
+### Install a VSIX
 
-<img src="https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/docs/pick-problem.png" alt="Pick a problem" width="300" height="auto">
+Download a `.vsix` release, then run **Extensions: Install from VSIX...** from
+the Command Palette, or install it from a terminal:
 
-### 📝 Problem Preview
+```sh
+code --install-extension codeforces-pro-1.3.4.vsix
+```
 
-<img src="https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/docs/preview-problem.png" alt="Preview a problem" width="300" height="auto">
+For Code OSS, use its executable (often `code-oss`) instead of `code`.
 
-### 🚀 Test & Submit
+## Getting started
 
-![Test & Submit](https://raw.githubusercontent.com/codewithsathya/vscode-codeforces/refs/heads/main/resources/docs/test-submit.png)
+1. Open the Codeforces Pro view in the VS Code activity bar.
+2. Browse by category or search by problem ID.
+3. Open a problem to read its statement and examples.
+4. Expand **Solutions** to view the bundled CP-31 source or open the Jiangly
+   reference link.
+5. Write your solution in the editor and use the test and submit commands.
 
-<!-- ## 🎬 Demo -->
+The included CP-31 collection is read directly from the installed extension.
+It is not downloaded or synchronized while browsing. Newer extension releases
+can include a newer snapshot.
 
-<!-- ![Demo GIF](https://your-image-url.com/demo.gif) -->
+## Browser companion for Chrome and Firefox
 
-## 🚀 Installation
+The browser companion connects to the extension's local server on
+`127.0.0.1:27121`. Keep Codeforces Pro running and open a project folder in the
+editor before using it.
 
-1. Open **VS Code**.
-2. Go to **Extensions** (`Ctrl + Shift + X`).
-3. Search for **Codeforces Pro**.
-4. Click **Install**.
-5. Start solving problems directly in VS Code!
+1. In the extension source repository, run `npm run build-browser-extension`.
+2. **Chrome:** open `chrome://extensions`, enable Developer mode, select
+   **Load unpacked**, and choose `browser-extension/dist/chrome`.
+3. **Firefox:** open `about:debugging#/runtime/this-firefox`, select **Load
+   Temporary Add-on**, and choose
+   `browser-extension/dist/firefox/manifest.json`.
+4. Open a Codeforces problem and use the green **+** beside the problem title.
+5. To submit, use the submit action in Codeforces Pro. The companion opens the
+   matching Codeforces form and submits the active editor source.
 
-## 🛠️ Usage
+The configured Codeforces language must be available in the submission form.
+The browser companion only polls while a Codeforces problem page is open.
 
-- **Browse problems** from the sidebar.
-- **Select categories/tags** to filter problems.
-- **Click on a problem** to preview its statement.
-- **Right-click & Pick a Random Problem** based on rating.
-- **Add codforces handle** to see you solved/unsolved problems.
-- **Run tests & submit** your solution with one click.
+## Links
 
-## 🔗 Links
+- [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=codewithsathya.codeforces-pro)
+- [GitHub repository](https://github.com/luffy3006/codeforces-helper)
+- [Bundled CP-31 source repository](https://github.com/Tejas-Santosh-Nalawade/CP-31-Sheet)
 
-- [Marketplace](https://marketplace.visualstudio.com/items?itemName=codewithsathya.vscode-codeforces)
-- [GitHub Repository](https://github.com/codewithsathya/vscode-codeforces)
+## Acknowledgements
 
-## ❤️ Contribute
-
-Contributions are welcome! Feel free to open issues or submit pull requests.
-
-## 🙌 Acknowledgements
-
-This extension was inspired by and includes some parts of code from:
+This extension was inspired by and includes parts of:
 
 - [CPH (Competitive Programming Helper)](https://github.com/agrawal-d/cph)
 - [Competitive Companion](https://github.com/jmerle/competitive-companion)
-- [Leetcode Vscode](https://github.com/LeetCode-OpenSource/vscode-leetcode)
-
-A huge thanks to the authors of these projects for their amazing contributions to the competitive programming community!
-
-
-</div>
+- [LeetCode for VS Code](https://github.com/LeetCode-OpenSource/vscode-leetcode)

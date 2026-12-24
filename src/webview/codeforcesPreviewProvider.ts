@@ -3,21 +3,26 @@ import * as os from "os";
 import { commands, ViewColumn } from "vscode";
 import * as vscode from "vscode";
 import _ from "lodash";
+import hljs from "highlight.js";
 
 import {
     Category,
-    CodeforcesSolution,
     IDescription,
+    IProblemHint,
     IProblem,
     IWebViewMessage,
 } from "../shared";
+import type { ProblemIdSearchResult } from "../commands/show";
 import { codeforcesChannel } from "../codeforcesChannel";
 import { globalState } from "../globalState";
+import { getSolutions } from "../commands/solutions";
+import { CodeforcesNode } from "../explorer/CodeforcesNode";
 import { explorerNodeManager } from "../explorer/explorerNodeManager";
 import {
     parseCodeforcesDescription,
     parseCsesDescription,
 } from "../parsers/htmlParser";
+import { solutionStore } from "../services/solutionStore";
 
 import { markdownEngine } from "./markdownEngine";
 import {
@@ -31,7 +36,7 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
     private problemHtml!: string;
     private description!: IDescription;
     private sideMode: boolean = false;
-    private solutions: CodeforcesSolution[] = [];
+    private hints: IProblemHint[] = [];
 
     public isSideMode(): boolean {
         return this.sideMode;
@@ -41,13 +46,13 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
         descString: string,
         node: IProblem,
         isSideMode: boolean = false,
-        solutions: CodeforcesSolution[] = [],
+        hints: IProblemHint[] = [],
     ): void {
         this.problemHtml = descString;
         this.description = this.parseDescription(descString, node);
         this.node = node;
         this.sideMode = isSideMode;
-        this.solutions = solutions;
+        this.hints = hints;
         this.showWebviewInternal();
     }
 
@@ -91,15 +96,29 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
                     right: 1rem;
                     border: 0;
                     margin: 1rem 0;
-                    padding: 0.2rem 1rem;
+                    min-height: 48px;
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 8px;
                     color: white;
                     background-color: var(--vscode-button-background);
+                    font: inherit;
+                    font-size: 1rem;
+                    font-weight: 600;
+                    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+                    cursor: pointer;
+                    transition: background-color 120ms ease, transform 120ms ease;
                 }
                 #solve:hover {
                     background-color: var(--vscode-button-hoverBackground);
+                    transform: translateY(-1px);
                 }
                 #solve:active {
                     border: 0;
+                    transform: translateY(0);
+                }
+                #solve:focus-visible {
+                    outline: 2px solid var(--vscode-focusBorder);
+                    outline-offset: 3px;
                 }
                 </style>`,
         };
@@ -149,22 +168,65 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
                   ].join("\n")
                 : "";
 
-        const solutions: string =
-            this.solutions.length > 0
+        const solutions = `
+            <details id="solutions-panel">
+                <summary><strong>Solutions</strong></summary>
+                <div class="solution-viewer">
+                    <div class="solution-toolbar">
+                        ${this.getJianglySolutionLink()}
+                        <span id="solution-source"></span>
+                        <button id="solution-retry" type="button" hidden>Retry</button>
+                    </div>
+                    <p id="solution-status" role="status" aria-live="polite">
+                        Open this section to load the solution from your CP-31 repository.
+                    </p>
+                    <pre id="solution-code-container" hidden><code id="solution-code" class="language-cpp"></code></pre>
+                </div>
+            </details>
+        `;
+        const hints: string =
+            this.hints.length > 0
                 ? [
-                      `<details>`,
-                      `<summary><strong>Solutions</strong></summary>`,
-                      `<div style="display: flex; flex-wrap: wrap; gap: 0.5em; margin-top: 0.5em;">`,
-                      this.solutions
-                          .map(
-                              (t: CodeforcesSolution) =>
-                                  `<span style="cursor: pointer"><a href="https://codeforces.com/contest/${t.contestId}/submission/${t.submissionId}"><code>${t.username}'s solution</code></a></span>`,
-                          )
-                          .join("\n"),
-                      `</div>`,
-                      `</details>`,
+                      `<section class="problem-hints">`,
+                      `<h2>Hints</h2>`,
+                      ...this.hints.map(
+                          (hint, index) =>
+                              `<details><summary>Hint ${hint.level || index + 1}</summary>${markdownEngine.render(hint.content)}</details>`,
+                      ),
+                      `</section>`,
                   ].join("\n")
                 : "";
+        const problemSearch = `
+            <form id="problem-search" role="search">
+                <input id="problem-search-id" type="search" placeholder="Search Codeforces ID (e.g. 1958B)" aria-label="Codeforces problem ID" autocomplete="off" />
+                <button type="submit">Open Problem</button>
+                <span id="problem-search-status" role="status" aria-live="polite"></span>
+            </form>
+            <style>
+                #problem-search { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 1.25rem; }
+                #problem-search input { min-width:180px; flex:1; padding:8px 10px; color:var(--vscode-input-foreground); background:var(--vscode-input-background); border:1px solid var(--vscode-input-border, transparent); border-radius:4px; font:inherit; }
+                #problem-search button { padding:8px 12px; color:var(--vscode-button-foreground); background:var(--vscode-button-background); border:0; border-radius:4px; font:inherit; cursor:pointer; }
+                #problem-search button:hover { background:var(--vscode-button-hoverBackground); }
+                #problem-search-status { flex-basis:100%; color:var(--vscode-errorForeground); }
+                .problem-hints { margin:1.5rem 0; }
+                .problem-hints details { margin:0.5rem 0; padding:0.75rem; border:1px solid var(--vscode-panel-border); border-radius:6px; }
+                .problem-hints summary { cursor:pointer; font-weight:600; }
+                #solutions-panel { margin:1.25rem 0; }
+                #solutions-panel > summary { cursor:pointer; font-size:1.1em; }
+                .solution-viewer { margin-top:0.75rem; }
+                .solution-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--vscode-descriptionForeground); font-size:0.9em; }
+                #solution-retry { padding:5px 10px; color:var(--vscode-button-foreground); background:var(--vscode-button-background); border:0; border-radius:4px; cursor:pointer; }
+                .jiangly-solution-link { margin-right:auto; }
+                #solution-status { color:var(--vscode-descriptionForeground); }
+                #solution-code-container { max-height:70vh; overflow:auto; padding:1rem; border:1px solid var(--vscode-panel-border); border-radius:6px; background:var(--vscode-textCodeBlock-background); }
+                #solution-code { font-family:var(--vscode-editor-font-family, monospace); font-size:var(--vscode-editor-font-size, 13px); white-space:pre; }
+                .hljs-keyword, .hljs-type, .hljs-built_in { color:var(--vscode-symbolIcon-classForeground, #569cd6); }
+                .hljs-string, .hljs-char { color:var(--vscode-debugTokenExpression-string, #ce9178); }
+                .hljs-number, .hljs-literal { color:var(--vscode-debugTokenExpression-number, #b5cea8); }
+                .hljs-comment { color:var(--vscode-descriptionForeground); font-style:italic; }
+                .hljs-title, .hljs-function { color:var(--vscode-symbolIcon-functionForeground, #dcdcaa); }
+            </style>
+        `;
         return `
             <!DOCTYPE html>
             <html>
@@ -182,6 +244,7 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
                 ${scripts}
             </head>
             <body>
+                ${problemSearch}
                 ${head}
                 ${this.node.contestName ? contest : ""}
                 ${rating.length > 0 ? info : ""}
@@ -189,12 +252,72 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
                 ${memoryLimit === "" ? "" : memory}
                 ${tags}
                 ${solutions}
+                ${hints}
                 <div class="section-title">Description</div>
                 ${body}
                 ${!this.sideMode ? button.element : ""}
                 <script>
                     const vscode = acquireVsCodeApi();
                     ${!this.sideMode ? button.script : ""}
+                    const solutionsPanel = document.getElementById("solutions-panel");
+                    const solutionStatus = document.getElementById("solution-status");
+                    const solutionCodeContainer = document.getElementById("solution-code-container");
+                    const solutionCode = document.getElementById("solution-code");
+                    const solutionSource = document.getElementById("solution-source");
+                    const solutionRetry = document.getElementById("solution-retry");
+                    let solutionRequested = false;
+                    const loadSolution = () => {
+                        solutionRequested = true;
+                        solutionStatus.textContent = "Loading local solution…";
+                        solutionSource.textContent = "";
+                        solutionCodeContainer.hidden = true;
+                        solutionRetry.hidden = true;
+                        vscode.postMessage({ command: "LoadLocalSolution" });
+                    };
+                    solutionsPanel.addEventListener("toggle", () => {
+                        if (solutionsPanel.open && !solutionRequested) {
+                            loadSolution();
+                        }
+                    });
+                    solutionRetry.addEventListener("click", loadSolution);
+                    window.addEventListener("message", (event) => {
+                        if (event.data.command !== "LocalSolutionResult") {
+                            return;
+                        }
+                        if (event.data.error) {
+                            solutionStatus.textContent = event.data.error;
+                            solutionRetry.hidden = false;
+                            return;
+                        }
+                        if (!event.data.code) {
+                            solutionStatus.textContent = "No solution found in my repository for this problem.";
+                            solutionRetry.hidden = false;
+                            return;
+                        }
+                        solutionCode.innerHTML = event.data.highlightedCode;
+                        solutionSource.textContent = event.data.source || "CP-31 GitHub repository";
+                        solutionStatus.textContent = "";
+                        solutionRetry.hidden = true;
+                        solutionCodeContainer.hidden = false;
+                    });
+                    const problemSearchForm = document.getElementById("problem-search");
+                    const problemSearchInput = document.getElementById("problem-search-id");
+                    const problemSearchStatus = document.getElementById("problem-search-status");
+                    problemSearchForm.addEventListener("submit", (event) => {
+                        event.preventDefault();
+                        const problemId = problemSearchInput.value.trim();
+                        if (!problemId) {
+                            problemSearchStatus.textContent = "Enter a problem ID first.";
+                            return;
+                        }
+                        problemSearchStatus.textContent = "Searching Codeforces…";
+                        vscode.postMessage({ command: "SearchProblemById", problemId });
+                    });
+                    window.addEventListener("message", (event) => {
+                        if (event.data.command === "SearchProblemByIdResult") {
+                            problemSearchStatus.textContent = event.data.message;
+                        }
+                    });
                     document.addEventListener("DOMContentLoaded", function () {
                         const mathElements = document.getElementsByClassName("math");
                         const macros = {};
@@ -210,7 +333,9 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
                             renderMathInElement(document.body, {
                                 delimiters: [
                                     { left: "$$$$$$", right: "$$$$$$", display: true },
-                                    { left: "$$$", right: "$$$", display: false }
+                                    { left: "$$$", right: "$$$", display: false },
+                                    { left: "$$", right: "$$", display: true },
+                                    { left: "$", right: "$", display: false }
                                 ]
                             });
                         }
@@ -271,7 +396,93 @@ class CodeforcesPreviewProvider extends CodeforcesWebview {
                 );
                 break;
             }
+            case "LoadLocalSolution": {
+                if (this.node.platform !== "codeforces") {
+                    this.panel?.webview.postMessage({
+                        command: "LocalSolutionResult",
+                        error: "CP-31 solutions are available for Codeforces problems only.",
+                    });
+                    break;
+                }
+                try {
+                    const solution =
+                        await solutionStore.getRawCppSolution(
+                            this.node.contestId,
+                            this.node.index,
+                            this.node.name,
+                        );
+                    this.panel?.webview.postMessage({
+                        command: "LocalSolutionResult",
+                        code: solution?.code ?? "",
+                        highlightedCode: solution
+                            ? hljs.highlight(solution.code, {
+                                  language: "cpp",
+                                  ignoreIllegals: true,
+                              }).value
+                            : "",
+                        source: solution?.source,
+                        status: solutionStore.isReady()
+                              ? `Local archive ready (${solutionStore.getSolutionCount()} files)`
+                              : "Local archive is unavailable",
+                    });
+                } catch (error) {
+                    codeforcesChannel.appendLine(
+                        `Failed to read local CP-31 solution for ${this.node.contestId}${this.node.index}: ${error}`,
+                    );
+                    this.panel?.webview.postMessage({
+                        command: "LocalSolutionResult",
+                        error: "Could not read the CP-31 solutions bundled with the extension. Reinstall the extension and try again.",
+                    });
+                }
+                break;
+            }
+            case "SearchProblemById": {
+                try {
+                    const searchResult =
+                        await commands.executeCommand<ProblemIdSearchResult>(
+                            "codeforces.searchProblemById",
+                            message.problemId ?? "",
+                        );
+                    if (searchResult?.problem) {
+                        await commands.executeCommand(
+                            "codeforces.previewProblem",
+                            new CodeforcesNode(searchResult.problem),
+                        );
+                        break;
+                    }
+
+                    this.panel?.webview.postMessage({
+                        command: "SearchProblemByIdResult",
+                        message:
+                            searchResult?.error ??
+                            "Could not find that Codeforces problem.",
+                    });
+                } catch (error) {
+                    codeforcesChannel.appendLine(
+                        `Problem ID search failed: ${error}`,
+                    );
+                    this.panel?.webview.postMessage({
+                        command: "SearchProblemByIdResult",
+                        message:
+                            "Problem search failed unexpectedly. See the Codeforces output channel for details.",
+                    });
+                }
+                break;
+            }
         }
+    }
+
+    private getJianglySolutionLink(): string {
+        if (this.node.platform !== "codeforces") {
+            return "";
+        }
+        const submission = getSolutions(
+            `${this.node.contestId}:${this.node.index}`,
+        ).find((solution) => solution.username.toLowerCase() === "jiangly");
+        const url = submission
+            ? `https://codeforces.com/contest/${submission.contestId}/submission/${submission.submissionId}`
+            : `https://codeforces.com/contest/${this.node.contestId}/status/${encodeURIComponent(this.node.index)}/participant/jiangly`;
+        return `<a class="jiangly-solution-link" href="${url}" target="_blank" rel="noopener noreferrer">Jiangly solution (Codeforces link)</a>`;
     }
 
     public getStyles(): string {

@@ -7,18 +7,10 @@ import * as vscode from "vscode";
 
 import { judgeViewProvider } from "../webview/judgeViewProvider";
 import { CodeforcesNode } from "../explorer/CodeforcesNode";
-import {
-    CodeforcesSolution,
-    IDescriptionConfiguration,
-    IProblem,
-} from "../shared";
+import { IDescriptionConfiguration, IProblem } from "../shared";
 import { codeforcesPreviewProvider } from "../webview/codeforcesPreviewProvider";
-import {
-    getDescriptionConfiguration,
-    showSolutionLinks,
-} from "../utils/settingUtils";
+import { getDescriptionConfiguration } from "../utils/settingUtils";
 import { codeforcesChannel } from "../codeforcesChannel";
-import { getSolutions } from "../commands/solutions";
 import { globalState } from "../globalState";
 
 import { words_in_text } from "./utilsPure";
@@ -59,6 +51,9 @@ export const submitProblem = async (problem: Problem) => {
     const problemName = getProblemName(problem.url);
     const sourceCode = fs.readFileSync(srcPath).toString();
     const languageId = getLanguageId(problem.srcPath);
+    judgeViewProvider.extensionToJudgeViewMessage({
+        command: "waiting-for-submit",
+    });
     savedResponse = {
         empty: false,
         url: problem.url,
@@ -81,12 +76,45 @@ export const submitCsesProblem = async (problem: Problem) => {
     };
 };
 
+const isAllowedCompanionOrigin = (origin: string): boolean => {
+    if (
+        origin === "https://codeforces.com" ||
+        origin === "https://www.codeforces.com"
+    ) {
+        return true;
+    }
+
+    try {
+        const url = new URL(origin);
+        return (
+            (url.protocol === "chrome-extension:" &&
+                /^[a-p]{32}$/.test(url.hostname)) ||
+            (url.protocol === "moz-extension:" &&
+                /^[0-9a-f-]+$/i.test(url.hostname))
+        );
+    } catch {
+        return false;
+    }
+};
+
 export const setupCompanionServer = () => {
     try {
         const server = http.createServer((req, res) => {
-            res.setHeader("Access-Control-Allow-Origin", "*");
+            const origin = req.headers.origin;
+            if (origin && !isAllowedCompanionOrigin(origin)) {
+                res.writeHead(403);
+                res.end();
+                return;
+            }
+            if (origin) {
+                res.setHeader("Access-Control-Allow-Origin", origin);
+                res.setHeader("Vary", "Origin");
+            }
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-            res.setHeader("Access-Control-Allow-Headers", "Content-Type, cph-submit");
+            res.setHeader(
+                "Access-Control-Allow-Headers",
+                "Content-Type, cph-submit, cph-url",
+            );
 
             if (req.method === "OPTIONS") {
                 res.writeHead(204);
@@ -95,13 +123,14 @@ export const setupCompanionServer = () => {
             }
 
             const { headers } = req;
+            const isSubmitRequest = headers["cph-submit"] === "true";
             let rawProblem = "";
             let csesData = "";
 
             req.on("data", (chunk) => {
-                if(!headers["cph-submit"]) {
+                if (!isSubmitRequest) {
                     rawProblem += chunk;
-                } else if(headers["cph-submit"] === "true") {
+                } else {
                     csesData += chunk;
                 }
             });
@@ -122,9 +151,24 @@ export const setupCompanionServer = () => {
                     handleCsesStatusData(csesData);
                 }
 
-                res.write(JSON.stringify(savedResponse));
+                const requestedUrl = headers["cph-url"];
+                const matchesRequestedUrl =
+                    requestedUrl === undefined ||
+                    (typeof requestedUrl === "string" &&
+                        (savedResponse.empty ||
+                            ("url" in savedResponse &&
+                                sameProblemUrl(
+                                    savedResponse.url,
+                                    requestedUrl,
+                                ))));
+                const response =
+                    isSubmitRequest && !matchesRequestedUrl
+                        ? emptyResponse
+                        : savedResponse;
 
-                if (headers["cph-submit"] === "true") {
+                res.write(JSON.stringify(response));
+
+                if (isSubmitRequest && matchesRequestedUrl) {
                     if (savedResponse.empty !== true) {
                         judgeViewProvider.extensionToJudgeViewMessage({
                             command: "submit-finished",
@@ -136,7 +180,7 @@ export const setupCompanionServer = () => {
                 res.end();
             });
         });
-        server.listen(config.port);
+        server.listen(config.port, "127.0.0.1");
         server.on("error", (err) => {
             vscode.window.showErrorMessage(
                 `Are multiple VSCode windows open? CPH will work on the first opened window. CPH server encountered an error: "${err.message}" , companion may not work.`,
@@ -145,6 +189,25 @@ export const setupCompanionServer = () => {
         return server;
     } catch (e) {
         codeforcesChannel.appendLine(`Companion server error: ${e}`);
+    }
+};
+
+const sameProblemUrl = (left: string, right: string): boolean => {
+    try {
+        const leftUrl = new URL(left);
+        const rightUrl = new URL(right);
+        return (
+            ["codeforces.com", "www.codeforces.com"].includes(
+                leftUrl.hostname,
+            ) &&
+            ["codeforces.com", "www.codeforces.com"].includes(
+                rightUrl.hostname,
+            ) &&
+            leftUrl.pathname.replace(/\/+$/, "") ===
+                rightUrl.pathname.replace(/\/+$/, "")
+        );
+    } catch {
+        return false;
     }
 };
 
@@ -256,9 +319,5 @@ async function showDescriptionView(
     html: string,
     problem: IProblem,
 ): Promise<void> {
-    let solutions: CodeforcesSolution[] = [];
-    if (showSolutionLinks()) {
-        solutions = getSolutions(problem.id);
-    }
-    codeforcesPreviewProvider.show(html, problem, true, solutions);
+    codeforcesPreviewProvider.show(html, problem, true);
 }

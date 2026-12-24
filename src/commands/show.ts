@@ -1,8 +1,9 @@
 import * as vscode from "vscode";
+import axios from "axios";
 
 import {
     Category,
-    CodeforcesSolution,
+    IProblemHint,
     IProblem,
     IQuickItemEx,
     ProblemState,
@@ -17,12 +18,61 @@ import { codeforcesProblemParser } from "../parsers/codeforcesProblemParser";
 import { getCsesProblemUrl, getProblemUrl } from "../utils/urlUtils";
 import { csesProblemParser } from "../parsers/csesProblemParser";
 import { handleNewProblem } from "../cph/companion";
-import { showSolutionLinks } from "../utils/settingUtils";
 import { globalState } from "../globalState";
 import { codeforcesChannel } from "../codeforcesChannel";
 
 import { setCodeforcesHandle } from "./plugin";
-import { getSolutions } from "./solutions";
+
+interface CodeforcesProblemsetApiResponse {
+    status: string;
+    comment?: string;
+    result?: {
+        problems: Array<{
+            contestId: number;
+            index: string;
+            name: string;
+            rating?: number;
+            tags: string[];
+        }>;
+        problemStatistics: Array<{
+            contestId: number;
+            index: string;
+            solvedCount: number;
+        }>;
+    };
+}
+
+export interface ProblemIdSearchResult {
+    problem?: IProblem;
+    error?: string;
+}
+
+async function getProblemHints(
+    contestId: number,
+    index: string,
+): Promise<IProblemHint[]> {
+    try {
+        const { data } = await axios.get<{
+            hints?: IProblemHint[];
+        }>(
+            `https://leekcf-hinter-api.leekcf.workers.dev/v1/problems/${contestId}/${encodeURIComponent(index)}/hints`,
+            {
+                params: { client: "my-app/1.0" },
+                timeout: 8000,
+            },
+        );
+        return (data.hints ?? []).filter(
+            (hint) =>
+                typeof hint.content === "string" &&
+                hint.content.trim().length > 0,
+        );
+    } catch (error) {
+        codeforcesChannel.appendLine(
+            `No hints available for ${contestId}${index}: ${error}`,
+        );
+        return [];
+    }
+}
 
 export async function previewProblem(
     input: IProblem,
@@ -55,11 +105,11 @@ export async function previewProblem(
         }
     }
     if (html !== "") {
-        let solutions: CodeforcesSolution[] = [];
-        if (showSolutionLinks()) {
-            solutions = getSolutions(input.id);
+        let hints: IProblemHint[] = [];
+        if (input.platform === "codeforces") {
+            hints = await getProblemHints(input.contestId, input.index);
         }
-        codeforcesPreviewProvider.show(html, input, isSideMode, solutions);
+        codeforcesPreviewProvider.show(html, input, isSideMode, hints);
     } else {
         vscode.env.openExternal(
             vscode.Uri.parse(
@@ -67,6 +117,62 @@ export async function previewProblem(
             ),
         );
         codeforcesChannel.appendLine("Received empty html");
+    }
+}
+
+export async function searchProblemById(
+    rawProblemId: string,
+): Promise<ProblemIdSearchResult> {
+    const match = rawProblemId.trim().match(/^(\d+)([A-Za-z]+\d*)$/);
+    if (!match) {
+        return {
+            error: "Enter a Codeforces problem ID such as 1958B or 1958A1.",
+        };
+    }
+
+    const contestId = Number(match[1]);
+    const index = match[2].toUpperCase();
+    try {
+        const { data } = await axios.get<CodeforcesProblemsetApiResponse>(
+            "https://codeforces.com/api/problemset.problems",
+            { timeout: 20000 },
+        );
+        if (data.status !== "OK" || !data.result) {
+            throw new Error(data.comment || "Codeforces API returned no problems");
+        }
+
+        const problem = data.result.problems.find(
+            (candidate) =>
+                candidate.contestId === contestId &&
+                candidate.index.toUpperCase() === index,
+        );
+        if (!problem) {
+            return { error: `Codeforces problem ${contestId}${index} was not found.` };
+        }
+
+        const statistics = data.result.problemStatistics.find(
+            (candidate) =>
+                candidate.contestId === contestId &&
+                candidate.index.toUpperCase() === index,
+        );
+        const id = `${contestId}:${problem.index}`;
+        return {
+            problem: {
+                ...problem,
+                id,
+                isFavorite: Boolean(globalState.getFavorite()[id]),
+                state: ProblemState.UNKNOWN,
+                solvedCount: statistics?.solvedCount ?? 0,
+                platform: "codeforces",
+            },
+        };
+    } catch (error) {
+        codeforcesChannel.appendLine(
+            `Failed to search Codeforces problem ${contestId}${index}: ${error}`,
+        );
+        return {
+            error: "Could not verify the problem with Codeforces. Check your connection and try again.",
+        };
     }
 }
 

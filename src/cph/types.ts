@@ -114,11 +114,6 @@ export type RunAllCommand = {
     command: "run-all-and-save";
 } & WebviewMessageCommon;
 
-export type OnlineJudgeEnv = {
-    command: "online-judge-env";
-    value: boolean;
-};
-
 export type KillRunningCommand = {
     command: "kill-running";
 } & WebviewMessageCommon;
@@ -170,7 +165,6 @@ export type WebviewToVSEvent =
     | DeleteTcsCommand
     | SubmitCf
     | SubmitCses
-    | OnlineJudgeEnv
     | OpenUrl
     | GetExtLogs
     | ShowDescription;
